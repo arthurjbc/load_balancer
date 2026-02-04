@@ -9,11 +9,12 @@ private:
     string ip;
     unique_ptr<tcp::socket> socket;
     int port;
-    int active_rooms;
+    atomic<int> active_rooms;
     
 public:
     string name;
     serverVM(string server_name, string ip_adress, int port_num, boost::asio::io_context& io_ctx):
+        active_rooms(0),
         name(move(server_name)),
         ip(move(ip_adress)), 
         port(port_num),
@@ -22,7 +23,7 @@ public:
 
     string get_ip() const { return ip; }
     int get_port() const { return port; }
-    int rooms() const { return active_rooms; }
+    int rooms() const { return active_rooms.load(); }
     void increment() {
         active_rooms++;
     }
